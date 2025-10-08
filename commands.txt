@@ -1,0 +1,63 @@
+
+
+sui client call \
+  --package 0x81e382cc806a5305cb9e65b8ed5a48a0dade66de6f5b5a7630b59494476f4439 \
+  --module dashboard \
+  --function create_proposal \
+  --args "Proposal 1" "Proposal Description 1" 1791269760 \
+  --gas-budget 100000000 
+
+sui client ptb \
+  --move-call 0x81e382cc806a5305cb9e65b8ed5a48a0dade66de6f5b5a7630b59494476f4439::dashboard::create_proposal \
+  '"Proposal 2"' \
+'"Proposal Description 2"' \
+ 1791269760
+
+
+ sui client ptb \
+  --move-call 0x81e382cc806a5305cb9e65b8ed5a48a0dade66de6f5b5a7630b59494476f4439::dashboard::create_proposal \
+  '"Proposal 3"' '"Proposal Description 3"' 1791269760 \
+  --move-call 0x81e382cc806a5305cb9e65b8ed5a48a0dade66de6f5b5a7630b59494476f4439::dashboard::create_proposal \
+  '"Proposal 4"' '"Proposal Description 4"' 1791269760 \
+  --move-call 0x81e382cc806a5305cb9e65b8ed5a48a0dade66de6f5b5a7630b59494476f4439::dashboard::create_proposal \
+  '"Proposal 5"' '"Proposal Description 5"' 1791269760 
+
+
+   sui client ptb \
+  --move-call 0x81e382cc806a5305cb9e65b8ed5a48a0dade66de6f5b5a7630b59494476f4439::dashboard::create_proposal \
+  '"Proposal 6"' '"Proposal Description 6"' 1791269760 \
+  --split-coins gas "[1000]" \
+  --assign coin \
+  --transfer-objects "[coin]" @0x02fde68a09f71618697597c38949e66ebc604b83746270d7d894d3ba3384ac7b 
+  --gas-budget 1000000000
+
+
+
+   sui client ptb \
+  --move-call 0x0c9b21b2741c3b484e58359f81e44eac1d3c3c53cbfdefd0c6655d6389e27ead::proposal::create \
+  @0x02cc6466ee0a37d16caf6e2b8fe597a6bfd3e65bd4e0a5485fa92498c0028cc3 \
+  '"Proposal 1"' '"Proposal Description 1"' 1762500218 \
+  --assign proposal_id \
+    --move-call 0x0c9b21b2741c3b484e58359f81e44eac1d3c3c53cbfdefd0c6655d6389e27ead::dashboard::register_proposal \
+    @0x2e1d2f5a1738fafb53c4d1e90306ab1287b97298be1ec8172b17338dff11db51 proposal_id
+
+
+  sui client ptb \
+    --move-call 0x0c9b21b2741c3b484e58359f81e44eac1d3c3c53cbfdefd0c6655d6389e27ead::proposal::create \
+  @0x02cc6466ee0a37d16caf6e2b8fe597a6bfd3e65bd4e0a5485fa92498c0028cc3 \
+  '"Proposal 1"' '"Proposal Description 1"' 1762500218 \
+  --assign proposal_id \
+    --move-call 0x0c9b21b2741c3b484e58359f81e44eac1d3c3c53cbfdefd0c6655d6389e27ead::dashboard::register_proposal \
+    @0x2e1d2f5a1738fafb53c4d1e90306ab1287b97298be1ec8172b17338dff11db51 @0x02cc6466ee0a37d16caf6e2b8fe597a6bfd3e65bd4e0a5485fa92498c0028cc3 proposal_id \
+  --move-call 0x0c9b21b2741c3b484e58359f81e44eac1d3c3c53cbfdefd0c6655d6389e27ead::proposal::create \
+  @0x02cc6466ee0a37d16caf6e2b8fe597a6bfd3e65bd4e0a5485fa92498c0028cc3 \
+  '"Proposal 2"' '"Proposal Description 2"' 1762500218 \
+  --assign proposal_id \
+    --move-call 0x0c9b21b2741c3b484e58359f81e44eac1d3c3c53cbfdefd0c6655d6389e27ead::dashboard::register_proposal \
+    @0x2e1d2f5a1738fafb53c4d1e90306ab1287b97298be1ec8172b17338dff11db51 @0x02cc6466ee0a37d16caf6e2b8fe597a6bfd3e65bd4e0a5485fa92498c0028cc3 proposal_id \
+    --move-call 0x0c9b21b2741c3b484e58359f81e44eac1d3c3c53cbfdefd0c6655d6389e27ead::proposal::create \
+  @0x02cc6466ee0a37d16caf6e2b8fe597a6bfd3e65bd4e0a5485fa92498c0028cc3 \
+  '"Proposal 3"' '"Proposal Description 3"' 1762500218 \
+  --assign proposal_id \
+    --move-call 0x0c9b21b2741c3b484e58359f81e44eac1d3c3c53cbfdefd0c6655d6389e27ead::dashboard::register_proposal \
+    @0x2e1d2f5a1738fafb53c4d1e90306ab1287b97298be1ec8172b17338dff11db51 @0x02cc6466ee0a37d16caf6e2b8fe597a6bfd3e65bd4e0a5485fa92498c0028cc3 proposal_id
