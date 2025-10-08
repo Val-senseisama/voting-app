@@ -8,7 +8,7 @@ const EDuplicateProposal: u64 = 0;
 const EInvalidOtw: u64 = 1;
 
 public struct AdminCap has key {
-    id: UID,
+    id: UID
 }
 
 
