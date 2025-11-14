@@ -43,7 +43,7 @@ dependencies = [
 ]
 
 [move.toolchain-version]
-compiler-version = "1.57.2"
+compiler-version = "1.58.1"
 edition = "2024.beta"
 flavor = "sui"
 
@@ -51,6 +51,18 @@ flavor = "sui"
 
 [env.testnet]
 chain-id = "4c78adac"
-original-published-id = "0x0c9b21b2741c3b484e58359f81e44eac1d3c3c53cbfdefd0c6655d6389e27ead"
-latest-published-id = "0x0c9b21b2741c3b484e58359f81e44eac1d3c3c53cbfdefd0c6655d6389e27ead"
+original-published-id = "0x1d2a10a511deb229d7974fecad7caa18ea5caebe1c3f4236196bf93f75827f38"
+latest-published-id = "0x1d2a10a511deb229d7974fecad7caa18ea5caebe1c3f4236196bf93f75827f38"
+published-version = "1"
+
+[env.devnet]
+chain-id = "665947b9"
+original-published-id = "0xa0d7b09752152bce307e37285d3783ad85f6970ee017ace6d054161d56ec13bc"
+latest-published-id = "0xa0d7b09752152bce307e37285d3783ad85f6970ee017ace6d054161d56ec13bc"
+published-version = "1"
+
+[env.local]
+chain-id = "84490c95"
+original-published-id = "0x0744e2eb272bb1da8fc5630a875f4c349c8c8020188428578a7f9ae0f01cb9a3"
+latest-published-id = "0x0744e2eb272bb1da8fc5630a875f4c349c8c8020188428578a7f9ae0f01cb9a3"
 published-version = "1"

@@ -15,7 +15,7 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-        <SuiClientProvider defaultNetwork="testnet" networks={networkConfig}>
+        <SuiClientProvider defaultNetwork={getNetwork()} networks={networkConfig}>
           <WalletProvider autoConnect={true}>
             <NavigationProvider>
               <App />
@@ -26,3 +26,17 @@ createRoot(document.getElementById("root")!).render(
     </ThemeProvider>
   </StrictMode>
 );
+
+function getNetwork() {
+  const networks = ["mainnet", "testnet", "devnet", "localnet"];
+  const network = import.meta.env.VITE_NETWORK;
+
+  console.log("Selecting a network: " + network);
+
+  if (networks.includes(network)) {
+    return network;
+  }else {
+    return "testnet";
+  }
+  
+}

@@ -5,9 +5,12 @@ use sui::test_scenario;
 use voting_system::dashboard::{Self, AdminCap, Dashboard};
 use voting_system::proposal::{Self, Proposal, VoteProofNFT};
 use sui::url::{ new_unsafe_from_bytes};
+use sui::clock;
 
 const EWrongVoteCount: u64 = 0;
 const EWrongNftUrl: u64 = 1;
+const EWrongStatus: u64 = 2;
+
 
 #[test]
 fun test_create_proposal_with_admin_cap() {
@@ -23,7 +26,7 @@ fun test_create_proposal_with_admin_cap() {
 
         new_proposal(&admin_cap, scenario.ctx());
 
-        test_scenario::return_to_sender(&scenario, admin_cap);
+        test_scenario::return_to_sender(&scenario, admin_cap);  
     };
 
     scenario.next_tx(user);
@@ -124,22 +127,39 @@ fun test_voting() {
         test_scenario::return_to_sender(&scenario, admin_cap);
     };
 
+    //  scenario.next_tx(admin);
+    // { 
+    //     let admin_cap = scenario.take_from_sender<AdminCap>();
+    //     let mut proposal = scenario.take_shared<Proposal>();
+    //     proposal.set_delisted_status(&admin_cap);
+
+    //     assert!(proposal.voted_yes_count() == 1, EWrongVoteCount);
+    //     test_scenario::return_shared(proposal);
+    //      test_scenario::return_to_sender(&scenario, admin_cap);
+    // };
+
     scenario.next_tx(user);
     {
         let mut proposal = scenario.take_shared<Proposal>();
-        proposal.vote(true, scenario.ctx());
+        let mut test_clock = clock::create_for_testing(scenario.ctx());
+        test_clock.set_for_testing(1000000000);
+        proposal.vote(true, &test_clock, scenario.ctx());
 
         assert!(proposal.voted_yes_count() == 1, EWrongVoteCount);
         test_scenario::return_shared(proposal);
+        test_clock.destroy_for_testing();
     };
     scenario.next_tx(alice);
     {
         let mut proposal = scenario.take_shared<Proposal>();
-        proposal.vote(true, scenario.ctx());
+        let mut test_clock = clock::create_for_testing(scenario.ctx());
+        test_clock.set_for_testing(1000000000);
+        proposal.vote(true, &test_clock, scenario.ctx());
 
         assert!(proposal.voted_yes_count() == 2, EWrongVoteCount);
         assert!(proposal.voted_no_count() == 0, EWrongVoteCount);
         test_scenario::return_shared(proposal);
+        test_clock.destroy_for_testing();
     };
 
     scenario.end();
@@ -167,10 +187,13 @@ fun test_duplicate_voting() {
     scenario.next_tx(user);
     {
         let mut proposal = scenario.take_shared<Proposal>();
-        proposal.vote(true, scenario.ctx());
-        proposal.vote(true, scenario.ctx());
-        proposal.vote(true, scenario.ctx());
+             let mut test_clock = clock::create_for_testing(scenario.ctx());
+        test_clock.set_for_testing(1000000000);
+        proposal.vote(true,  &test_clock, scenario.ctx());
+        proposal.vote(true, &test_clock, scenario.ctx());
+        proposal.vote(true,  &test_clock, scenario.ctx());
         test_scenario::return_shared(proposal);
+        test_clock.destroy_for_testing();
     };
     
 
@@ -198,9 +221,12 @@ fun test_issue_vote_proof() {
     scenario.next_tx(user);
     {
         let mut proposal = scenario.take_shared<Proposal>();
-        proposal.vote(true, scenario.ctx());
+        let mut test_clock = clock::create_for_testing(scenario.ctx());
+        test_clock.set_for_testing(1000000000);
+        proposal.vote(true, &test_clock, scenario.ctx());
         
         test_scenario::return_shared(proposal);
+        test_clock.destroy_for_testing();
     };
 
     scenario.next_tx(user);
@@ -211,6 +237,129 @@ fun test_issue_vote_proof() {
        scenario.return_to_sender(vote_proof);
     };
     
+
+    scenario.end();
+}
+
+
+#[test]
+fun test_change_proposal_status() {
+    let admin = @0xA0A;
+
+    let mut scenario = test_scenario::begin(admin);
+    {
+        dashboard::issue_admin_cap(scenario.ctx());
+    };
+
+    scenario.next_tx(admin);
+    {  
+        let admin_cap = scenario.take_from_sender<AdminCap>();
+
+        new_proposal(&admin_cap, scenario.ctx());
+        test_scenario::return_to_sender(&scenario, admin_cap);
+
+    };
+    scenario.next_tx(admin);
+    {
+
+        let proposal = scenario.take_shared<Proposal>();
+        assert!(proposal.is_active());
+        test_scenario::return_shared(proposal);
+
+       
+    };
+    scenario.next_tx(admin);
+    {
+
+        let admin_cap = scenario.take_from_sender<AdminCap>();
+        let mut proposal = scenario.take_shared<Proposal>();
+        proposal.set_delisted_status(&admin_cap);
+        assert!(!proposal.is_active(), EWrongStatus);
+        test_scenario::return_shared(proposal);
+        scenario.return_to_sender( admin_cap);
+       
+    };
+
+     scenario.next_tx(admin);
+    {
+
+        let admin_cap = scenario.take_from_sender<AdminCap>();
+        let mut proposal = scenario.take_shared<Proposal>();
+        proposal.set_active_status(&admin_cap);
+        assert!(proposal.is_active(), EWrongStatus);
+        test_scenario::return_shared(proposal);
+        scenario.return_to_sender( admin_cap);
+       
+    };
+
+    scenario.end();
+}
+
+#[test]
+#[expected_failure(abort_code = voting_system::proposal::EProposalExpired)]
+fun test_voting_expiration() {
+    let user = @0xB0B;
+    let admin = @0xA01;
+
+    let mut scenario = test_scenario::begin(admin);
+    {
+        dashboard::issue_admin_cap(scenario.ctx());
+    };
+
+    scenario.next_tx(admin);
+    {
+        let admin_cap = scenario.take_from_sender<AdminCap>();
+        new_proposal(&admin_cap, scenario.ctx());
+
+        test_scenario::return_to_sender(&scenario, admin_cap);
+    };
+
+    scenario.next_tx(user);
+    {
+        let mut proposal = scenario.take_shared<Proposal>();
+        let mut test_clock = clock::create_for_testing(scenario.ctx());
+        test_clock.set_for_testing(1000000000000);
+        proposal.vote(true, &test_clock, scenario.ctx());
+
+        test_scenario::return_shared(proposal);
+        test_clock.destroy_for_testing();
+    };
+   
+
+    scenario.end();
+}
+
+#[test]
+#[expected_failure(abort_code = test_scenario::EEmptyInventory)]
+fun test_remove_proposal() {
+    let admin = @0xA01;
+
+    let mut scenario = test_scenario::begin(admin);
+    {
+        dashboard::issue_admin_cap(scenario.ctx());
+    };
+
+    scenario.next_tx(admin);
+    {
+        let admin_cap = scenario.take_from_sender<AdminCap>();
+        new_proposal(&admin_cap, scenario.ctx());
+
+        test_scenario::return_to_sender(&scenario, admin_cap);
+    };
+
+    scenario.next_tx(admin);
+    {
+        let proposal = scenario.take_shared<Proposal>();
+        let admin_cap = scenario.take_from_sender<AdminCap>();
+         proposal.remove( &admin_cap);
+        scenario.return_to_sender(admin_cap);
+    };
+   
+    scenario.next_tx(admin);
+    {
+        let proposal = scenario.take_shared<Proposal>();
+        test_scenario::return_shared(proposal);
+    };
 
     scenario.end();
 }

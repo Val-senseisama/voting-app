@@ -23,7 +23,7 @@ export const VoteModal: FC<VoteModalProps> = ({
   const { connectionStatus } = useCurrentWallet();
   const suiClient = useSuiClient();
   const { mutate: signAndExecute, isPending, isSuccess, reset } = useSignAndExecuteTransaction();
-  //const packageId = useNetworkVariable("packageId");
+  const packageId = useNetworkVariable("packageId");
   const toastId = useRef<number | string>();
 
   if (!isOpen) return null;
@@ -35,54 +35,55 @@ export const VoteModal: FC<VoteModalProps> = ({
     toast(message, { autoClose: 2000 });
   };
 
-//   const vote = (voteYes: boolean) => {
+  const vote = (voteYes: boolean) => {
 
-//     const tx = new Transaction();
-//     tx.moveCall({
-//       arguments: [
-//         tx.object(proposal.id.id),
-//         tx.pure.bool(voteYes),
-//         tx.object("0x6")
-//       ],
-//       target: `${packageId}::proposal::vote`
-//     });
+    const tx = new Transaction();
+    tx.moveCall({
+      arguments: [
+        tx.object(proposal.id.id),
+        tx.pure.bool(voteYes),
+        tx.object("0x6")
+      ],
+      target: `${packageId}::proposal::vote`
+    });
 
-//     showToast("Processing Transaction");
-//     signAndExecute({
-//       transaction: tx
-//     }, {
-//       onError: () => {
-//         dismissToast("Tx Failed!");
-//       },
-//       onSuccess: async ({ digest }) => {
-//         await suiClient.waitForTransaction({
-//           digest,
-//           options: {
-//             showEffects: true
-//           }
-//         });
+    showToast("Processing Transaction");
+    signAndExecute({
+      transaction: tx
+    }, {
+      onError: () => {
+        dismissToast("Tx Failed!");
+      },
+      onSuccess: async ({ digest }) => {
+        await suiClient.waitForTransaction({
+          digest,
+          options: {
+            showEffects: true
+          }
+        });
 
-//         const eventResult = await suiClient.queryEvents({
-//           query: { Transaction: digest }
-//         });
+        const eventResult = await suiClient.queryEvents({
+          query: { Transaction: digest }
+        });
 
-//         if (eventResult.data.length > 0) {
-//           const firstEvent = eventResult.data[0].parsedJson as {proposal_id?: string, voter?: string, vote_yes?: boolean };
-//           const id = firstEvent.proposal_id || "No event found for give criteria";
-//           const voter = firstEvent.voter || "No event found for give criteria";
-//           const voteYes = firstEvent.vote_yes || "No event found for give criteria";
-//           console.log("Event Captured!");
-//           console.log(id, voter, voteYes);
-//         } else {
-//           console.log("No events found!");
-//         }
+        if (eventResult.data.length > 0) {
+          const firstEvent = eventResult.data[0].parsedJson as {proposal_id?: string, voter?: string, vote_yes?: boolean };
+          const id = firstEvent.proposal_id || "No event found for give criteria";
+          const voter = firstEvent.voter || "No event found for give criteria";
+          const voteYes = firstEvent.vote_yes || "No event found for give criteria";
+          console.log("Event Captured!");
+          console.log(id, voter, voteYes);
+        } else {
+          console.log("No events found!");
+        }
 
-//         reset();
-//         dismissToast("Tx Succesful!");
-//         onVote(voteYes);
-//       }
-//     });
-//   }
+        reset();
+        dismissToast("Tx Succesful!");
+        onVote(voteYes);
+        onClose()
+      }
+    });
+  }
 
   const votingDisable = hasVoted || isPending || isSuccess;
 
@@ -113,7 +114,7 @@ export const VoteModal: FC<VoteModalProps> = ({
               <>
                 <button
                   disabled={votingDisable}
-                //  onClick={() => vote(true)}
+                onClick={() => vote(true)}
                   className="flex-1 bg-green-500 text-white px-6
                   py-2 rounded hover:bg-green-600 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
                 >
@@ -121,7 +122,7 @@ export const VoteModal: FC<VoteModalProps> = ({
                 </button>
                 <button
                   disabled={votingDisable}
-               //   onClick={() => vote(false)}
+                 onClick={() => vote(false)}
                   className="flex-1 bg-red-500 text-white px-6 py-2
                   rounded hover:bg-red-600 transition-colors  disabled:bg-gray-300 disabled:cursor-not-allowed"
                 >
